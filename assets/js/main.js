@@ -200,7 +200,7 @@ async function mostraPubblicazioni() {
 
 /* ---------- Splash screen ---------- */
 // Schermata iniziale: nome glitch + caricamento, poi si entra nel sito.
-// Si salta con clic, Invio, Spazio o Esc. Non parte con "riduci movimento".
+// Si salta solo con Invio, Spazio o Esc. Non parte con "riduci movimento".
 function avviaSplash() {
   if (prefersReducedMotion) return;
 
@@ -210,7 +210,6 @@ function avviaSplash() {
     <div class="splash-inner">
       <h1 class="splash-name glitch" data-text="GABRIELE FRANCHINO">GABRIELE FRANCHINO</h1>
       <p class="splash-status"><span>CARICAMENTO </span><span class="splash-bar"></span> <span class="splash-pct">0%</span></p>
-      <p class="splash-hint">clic o invio per saltare</p>
     </div>`;
   document.body.prepend(splash);
   document.body.classList.add("splash-open");
@@ -258,7 +257,6 @@ function avviaSplash() {
     if (t >= DURATA) chiudi();
   }, 30);
 
-  splash.addEventListener("click", chiudi);
   document.addEventListener("keydown", tasto);
 }
 
