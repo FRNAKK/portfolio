@@ -1,18 +1,19 @@
-/* Stili della sottopagina test: sfondo generativo a schermo intero. */
+/* Stili della sottopagina test: sfondo glitch a schermo intero. */
 
 .test-page {
   background: var(--bg);
 }
 
-/* L'iframe sta sotto a tutto il contenuto e non riceve il mouse */
-.bg-frame {
+/* Il canvas sta sotto a tutto il contenuto e non riceve il mouse.
+   Disegnato a bassa risoluzione e ingrandito, così resta leggero. */
+.bg-canvas {
   position: fixed;
   inset: 0;
   width: 100%;
   height: 100%;
-  border: 0;
   z-index: -1;
   pointer-events: none;
+  image-rendering: pixelated;
 }
 
 /* Pannello leggibile sopra lo sfondo */
@@ -36,13 +37,7 @@
   color: var(--muted);
 }
 
-/* Sulla sottopagina l'header è trasparente, così si vede lo sfondo */
+/* Sulla sottopagina l'header è semitrasparente, così si vede lo sfondo */
 .test-page .site-header {
   background: rgba(7, 8, 12, 0.6);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .bg-frame {
-    display: none;
-  }
 }
