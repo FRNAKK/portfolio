@@ -14,7 +14,8 @@
   --magenta: #ff2bd6;
   --line: #1d2130;
   --font-mono: "Consolas", "Lucida Console", "Courier New", monospace;
-  --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  /* Un solo font per tutto il sito */
+  --font-sans: "Consolas", "Lucida Console", "Courier New", monospace;
   --radius: 6px;
   --container: min(1080px, 100% - 2.5rem);
   --header-h: 64px;
