@@ -76,14 +76,14 @@ function decodifica(el) {
   }, 40);
 }
 
-// Scossa casuale del nome in home, ogni 4–9 secondi
+// Scossa casuale del nome in home, ogni 6–14 secondi; il flash è più raro
 function scossaCasuale() {
   const titolo = document.querySelector(".hero h1");
   if (!titolo) return;
   titolo.classList.add("jolt");
   setTimeout(() => titolo.classList.remove("jolt"), 350);
-  if (Math.random() < 0.3) flashSchermo();
-  setTimeout(scossaCasuale, 4000 + Math.random() * 5000);
+  if (Math.random() < 0.15) flashSchermo();
+  setTimeout(scossaCasuale, 6000 + Math.random() * 8000);
 }
 
 if (!prefersReducedMotion) {

@@ -507,10 +507,10 @@ main > section > h1 {
 
 @keyframes overlay-flash {
   0%   { opacity: 0; transform: translateX(0); }
-  20%  { opacity: 0.9; transform: translateX(-10px); }
+  20%  { opacity: 0.45; transform: translateX(-6px); }
   40%  { opacity: 0; transform: none; }
-  60%  { opacity: 0.6; transform: translateX(8px); }
-  80%  { opacity: 0.25; transform: translateX(-4px); }
+  60%  { opacity: 0.3; transform: translateX(5px); }
+  80%  { opacity: 0.12; transform: translateX(-2px); }
   100% { opacity: 0; transform: none; }
 }
 
