@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Portfolio di Gabriele Franchino: lavori e pubblicazioni.">
+  <title>Gabriele Franchino — Portfolio</title>
+  <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+
+  <header class="site-header">
+    <a class="logo" href="index.html">GF</a>
+    <nav class="site-nav">
+      <a href="#chi-sono">Chi sono</a>
+      <a href="#lavori">Lavori</a>
+      <a href="#pubblicazioni">Pubblicazioni</a>
+      <a href="#contatti">Contatti</a>
+    </nav>
+  </header>
+
+  <main>
+
+    <section class="hero" id="home">
+      <h1>Gabriele Franchino</h1>
+      <p class="tagline">Breve descrizione di chi sei e di cosa fai.</p>
+      <div class="hero-actions">
+        <a class="btn" href="#lavori">Vedi i lavori</a>
+        <a class="btn btn-secondary" href="#contatti">Contattami</a>
+      </div>
+    </section>
+
+    <section class="section" id="chi-sono">
+      <h2>Chi sono</h2>
+      <p>Testo di presentazione: formazione, interessi, percorso professionale.</p>
+    </section>
+
+    <section class="section" id="lavori">
+      <h2>Lavori</h2>
+      <div class="cards" id="lista-lavori">
+        <!-- Le card vengono generate da assets/js/main.js leggendo data/lavori.json -->
+      </div>
+    </section>
+
+    <section class="section" id="pubblicazioni">
+      <h2>Pubblicazioni</h2>
+      <ul class="list" id="lista-pubblicazioni">
+        <!-- Generato da assets/js/main.js leggendo data/pubblicazioni.json -->
+      </ul>
+    </section>
+
+    <section class="section" id="contatti">
+      <h2>Contatti</h2>
+      <p>Email: <a href="mailto:gabriele.franchino1@gmail.com">gabriele.franchino1@gmail.com</a></p>
+      <p>
+        <a href="https://github.com/FRNAKK" target="_blank" rel="noopener">GitHub</a>
+        <!-- Aggiungi qui LinkedIn, ORCID, Google Scholar, ecc. -->
+      </p>
+    </section>
+
+  </main>
+
+  <footer class="site-footer">
+    <p>&copy; <span id="anno"></span> Gabriele Franchino</p>
+  </footer>
+
+  <script src="assets/js/main.js"></script>
+</body>
+</html>
