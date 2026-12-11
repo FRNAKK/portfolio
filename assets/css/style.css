@@ -4,6 +4,17 @@
    rispetto di prefers-reduced-motion.
    ========================================================================== */
 
+/* ---------- Font ---------- */
+/* Share Tech Mono (SIL Open Font License, vedi assets/fonts/OFL.txt).
+   Incorporato nel sito: stesso aspetto su tutti i sistemi e dispositivi. */
+@font-face {
+  font-family: "Share Tech Mono";
+  src: url("../fonts/ShareTechMono-Regular.ttf") format("truetype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
 /* ---------- Variabili ---------- */
 :root {
   --bg: #07080c;
@@ -13,9 +24,9 @@
   --cyan: #00f0ff;
   --magenta: #ff2bd6;
   --line: #1d2130;
-  --font-mono: "Consolas", "Lucida Console", "Courier New", monospace;
   /* Un solo font per tutto il sito */
-  --font-sans: "Consolas", "Lucida Console", "Courier New", monospace;
+  --font-mono: "Share Tech Mono", monospace;
+  --font-sans: "Share Tech Mono", monospace;
   --radius: 6px;
   --container: min(1080px, 100% - 2.5rem);
   --header-h: 64px;
