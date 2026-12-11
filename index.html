@@ -11,7 +11,8 @@
 
   <header class="site-header">
     <a class="logo" href="index.html">GF</a>
-    <nav class="site-nav">
+    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav" aria-label="Apri il menu">Menu</button>
+    <nav class="site-nav" id="site-nav">
       <a href="#chi-sono">Chi sono</a>
       <a href="#lavori">Lavori</a>
       <a href="#pubblicazioni">Pubblicazioni</a>
@@ -22,7 +23,7 @@
   <main>
 
     <section class="hero" id="home">
-      <h1>Gabriele Franchino</h1>
+      <h1 class="glitch" data-text="Gabriele Franchino">Gabriele Franchino</h1>
       <p class="tagline">Breve descrizione di chi sei e di cosa fai.</p>
       <div class="hero-actions">
         <a class="btn" href="#lavori">Vedi i lavori</a>
@@ -30,26 +31,26 @@
       </div>
     </section>
 
-    <section class="section" id="chi-sono">
+    <section class="section reveal" id="chi-sono">
       <h2>Chi sono</h2>
       <p>Testo di presentazione: formazione, interessi, percorso professionale.</p>
     </section>
 
-    <section class="section" id="lavori">
+    <section class="section reveal" id="lavori">
       <h2>Lavori</h2>
       <div class="cards" id="lista-lavori">
         <!-- Le card vengono generate da assets/js/main.js leggendo data/lavori.json -->
       </div>
     </section>
 
-    <section class="section" id="pubblicazioni">
+    <section class="section reveal" id="pubblicazioni">
       <h2>Pubblicazioni</h2>
       <ul class="list" id="lista-pubblicazioni">
         <!-- Generato da assets/js/main.js leggendo data/pubblicazioni.json -->
       </ul>
     </section>
 
-    <section class="section" id="contatti">
+    <section class="section reveal" id="contatti">
       <h2>Contatti</h2>
       <p>Email: <a href="mailto:gabriele.franchino1@gmail.com">gabriele.franchino1@gmail.com</a></p>
       <p>
