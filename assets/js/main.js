@@ -201,6 +201,26 @@ async function mostraPubblicazioni() {
 /* ---------- Splash screen ---------- */
 // Schermata iniziale: nome glitch + caricamento, poi si entra nel sito.
 // Si salta solo con Invio, Spazio o Esc. Non parte con "riduci movimento".
+// Un'anatra minimal (SVG) che martella. "ritardo" sfasa le anatre tra loro.
+function anatra(ritardo) {
+  return `
+    <svg class="duck" viewBox="0 0 70 50" style="--d:${ritardo}s" aria-hidden="true">
+      <g class="duck-body">
+        <path class="ln" d="M8 30 L2 24 L4 34 Z"/>
+        <ellipse class="ln" cx="28" cy="32" rx="17" ry="10"/>
+        <circle class="ln" cx="45" cy="18" r="8"/>
+        <path class="beak" d="M52 17 L62 20 L52 23 Z"/>
+        <circle class="eye" cx="47" cy="16" r="1.6"/>
+        <line class="ln" x1="20" y1="41" x2="20" y2="47"/>
+        <line class="ln" x1="34" y1="41" x2="34" y2="47"/>
+        <g class="arm">
+          <line class="ln" x1="34" y1="28" x2="22" y2="12"/>
+          <rect class="hammer" x="16" y="6" width="12" height="7"/>
+        </g>
+      </g>
+    </svg>`;
+}
+
 function avviaSplash() {
   if (prefersReducedMotion) return;
 
@@ -209,6 +229,8 @@ function avviaSplash() {
   splash.innerHTML = `
     <div class="splash-inner">
       <h1 class="splash-name glitch" data-text="FRNAKKING YOUR PAGE">FRNAKKING YOUR PAGE</h1>
+      <div class="splash-ducks" aria-hidden="true">${anatra(0)}${anatra(0.2)}${anatra(0.4)}</div>
+      <div class="splash-ground" aria-hidden="true"></div>
       <p class="splash-status"><span>CARICAMENTO </span><span class="splash-bar"></span> <span class="splash-pct">0%</span></p>
     </div>`;
   document.body.prepend(splash);
