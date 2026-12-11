@@ -467,6 +467,86 @@ main > section > h1 {
   50% { opacity: 0; }
 }
 
+/* ---------- Splash screen ---------- */
+.splash {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--bg);
+  background-image: repeating-linear-gradient(
+    to bottom,
+    rgba(255, 255, 255, 0.03) 0px,
+    rgba(255, 255, 255, 0.03) 1px,
+    transparent 2px,
+    transparent 4px
+  );
+  cursor: pointer;
+}
+
+.splash-inner {
+  text-align: center;
+  padding: 1.5rem;
+  max-width: 100%;
+}
+
+.splash-name {
+  font-size: clamp(1.4rem, 0.6rem + 4.5vw, 4.25rem);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  margin: 0 0 1.5rem;
+  white-space: nowrap;
+  animation: splash-distort 0.22s steps(2) infinite;
+}
+
+.splash-status {
+  font-family: var(--font-mono);
+  color: var(--cyan);
+  font-size: 0.95rem;
+  margin: 0;
+  white-space: pre;
+}
+
+.splash-pct {
+  color: var(--magenta);
+  display: inline-block;
+  min-width: 4ch;
+  text-align: right;
+}
+
+.splash-hint {
+  font-family: var(--font-mono);
+  color: var(--muted);
+  font-size: 0.75rem;
+  margin: 1.75rem 0 0;
+  opacity: 0.7;
+}
+
+.splash.is-exit {
+  animation: splash-out 0.45s steps(5) forwards;
+  pointer-events: none;
+}
+
+body.splash-open {
+  overflow: hidden;
+}
+
+@keyframes splash-distort {
+  0%   { transform: translate(0) skewX(0); }
+  33%  { transform: translate(-4px, 0) skewX(-5deg); }
+  66%  { transform: translate(3px, 0) skewX(4deg); }
+  100% { transform: none; }
+}
+
+@keyframes splash-out {
+  0%   { clip-path: inset(0 0 0 0); opacity: 1; transform: none; }
+  30%  { clip-path: inset(20% 0 50% 0); transform: translateX(-10px); }
+  60%  { clip-path: inset(60% 0 10% 0); transform: translateX(10px); }
+  100% { clip-path: inset(0 0 100% 0); opacity: 0; transform: none; }
+}
+
 /* Scossa breve: spostamento e leggera inclinazione a scatti */
 @keyframes jolt {
   0%   { transform: translate(0); }

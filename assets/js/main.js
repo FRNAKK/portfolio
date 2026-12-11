@@ -198,5 +198,71 @@ async function mostraPubblicazioni() {
   }
 }
 
+/* ---------- Splash screen ---------- */
+// Schermata iniziale: nome glitch + caricamento, poi si entra nel sito.
+// Si salta con clic, Invio, Spazio o Esc. Non parte con "riduci movimento".
+function avviaSplash() {
+  if (prefersReducedMotion) return;
+
+  const splash = document.createElement("div");
+  splash.className = "splash";
+  splash.innerHTML = `
+    <div class="splash-inner">
+      <h1 class="splash-name glitch" data-text="GABRIELE FRANCHINO">GABRIELE FRANCHINO</h1>
+      <p class="splash-status"><span>CARICAMENTO </span><span class="splash-bar"></span> <span class="splash-pct">0%</span></p>
+      <p class="splash-hint">clic o invio per saltare</p>
+    </div>`;
+  document.body.prepend(splash);
+  document.body.classList.add("splash-open");
+
+  const nome = splash.querySelector(".splash-name");
+  const barra = splash.querySelector(".splash-bar");
+  const percentuale = splash.querySelector(".splash-pct");
+  const LARGHEZZA_BARRA = 20;
+
+  function aggiorna(p) {
+    const piene = Math.round(p * LARGHEZZA_BARRA);
+    barra.textContent = "█".repeat(piene) + "░".repeat(LARGHEZZA_BARRA - piene);
+    percentuale.textContent = Math.round(p * 100) + "%";
+  }
+
+  let chiuso = false;
+  let timer;
+
+  function chiudi() {
+    if (chiuso) return;
+    chiuso = true;
+    clearInterval(timer);
+    aggiorna(1);
+    splash.classList.add("is-exit");
+    setTimeout(() => {
+      splash.remove();
+      document.body.classList.remove("splash-open");
+    }, 500);
+    document.removeEventListener("keydown", tasto);
+  }
+
+  function tasto(e) {
+    if (["Enter", " ", "Escape"].includes(e.key)) chiudi();
+  }
+
+  const RITARDO = 600; // tempo in cui il nome si "decodifica"
+  const DURATA = 1400; // tempo della barra di caricamento
+  const inizio = performance.now();
+
+  decodifica(nome);
+  aggiorna(0);
+  timer = setInterval(() => {
+    const t = performance.now() - inizio - RITARDO;
+    aggiorna(Math.min(Math.max(t / DURATA, 0), 1));
+    if (t >= DURATA) chiudi();
+  }, 30);
+
+  splash.addEventListener("click", chiudi);
+  document.addEventListener("keydown", tasto);
+}
+
+avviaSplash();
+
 mostraLavori();
 mostraPubblicazioni();
