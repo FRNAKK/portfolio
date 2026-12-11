@@ -2,7 +2,8 @@
 // - carica i dati da data/*.json e li mostra nella pagina
 // - menu mobile accessibile
 // - comparsa allo scroll (IntersectionObserver, leggera)
-// - rispetta prefers-reduced-motion
+// - effetti glitch: testo che si "decodifica", scossa casuale, flash a schermo
+// - rispetta prefers-reduced-motion (in quel caso gli effetti JS non partono)
 
 const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -32,12 +33,103 @@ document.addEventListener("keydown", (e) => {
   if (e.key === "Escape") impostaMenu(false);
 });
 
+/* ---------- Effetti glitch ---------- */
+
+// Overlay per il flash a schermo intero
+const overlay = document.createElement("div");
+overlay.className = "glitch-overlay";
+overlay.setAttribute("aria-hidden", "true");
+document.body.appendChild(overlay);
+
+function flashSchermo() {
+  if (prefersReducedMotion) return;
+  overlay.classList.remove("is-active");
+  void overlay.offsetWidth; // riavvia l'animazione
+  overlay.classList.add("is-active");
+}
+
+// Il testo cambia caratteri per un attimo e poi si "stabilizza"
+const CARATTERI = "!<>-_\\/[]{}=+*^?#%&@";
+
+function decodifica(el) {
+  if (prefersReducedMotion || el.dataset.busy) return;
+  const finale = el.textContent;
+  el.dataset.busy = "1";
+  let frame = 0;
+  const frames = 16;
+
+  const id = setInterval(() => {
+    const risolti = Math.floor((frame / frames) * finale.length);
+    el.textContent = finale
+      .split("")
+      .map((c, i) => {
+        if (c === " " || i < risolti) return c;
+        return CARATTERI[Math.floor(Math.random() * CARATTERI.length)];
+      })
+      .join("");
+    frame++;
+    if (frame > frames) {
+      clearInterval(id);
+      el.textContent = finale;
+      delete el.dataset.busy;
+    }
+  }, 40);
+}
+
+// Scossa casuale del nome in home, ogni 4–9 secondi
+function scossaCasuale() {
+  const titolo = document.querySelector(".hero h1");
+  if (!titolo) return;
+  titolo.classList.add("jolt");
+  setTimeout(() => titolo.classList.remove("jolt"), 350);
+  if (Math.random() < 0.3) flashSchermo();
+  setTimeout(scossaCasuale, 4000 + Math.random() * 5000);
+}
+
+if (!prefersReducedMotion) {
+  setTimeout(scossaCasuale, 3000);
+}
+
+// Rimuove la classe jolt a fine animazione, così può ripartire al click
+document.addEventListener("animationend", (e) => {
+  e.target.classList.remove("jolt");
+});
+
+// Clic su una card: piccola scossa
+document.addEventListener("click", (e) => {
+  const card = e.target.closest(".card");
+  if (card && !prefersReducedMotion) {
+    card.classList.remove("jolt");
+    void card.offsetWidth;
+    card.classList.add("jolt");
+  }
+});
+
+// Easter egg: digitando "glitch" ovunque, la pagina si disturba
+let buffer = "";
+document.addEventListener("keydown", (e) => {
+  if (e.key.length !== 1) return;
+  buffer = (buffer + e.key.toLowerCase()).slice(-6);
+  if (buffer === "glitch") {
+    flashSchermo();
+    document.querySelectorAll("h2").forEach((h, i) => setTimeout(() => decodifica(h), i * 120));
+    document.querySelectorAll(".card").forEach((c) => {
+      c.classList.remove("jolt");
+      void c.offsetWidth;
+      c.classList.add("jolt");
+    });
+    buffer = "";
+  }
+});
+
 /* ---------- Comparsa allo scroll ---------- */
 const osservatore = new IntersectionObserver(
   (voci) => {
     voci.forEach((voce) => {
       if (voce.isIntersecting) {
         voce.target.classList.add("is-visible", "glitch-in");
+        const titolo = voce.target.querySelector("h2");
+        if (titolo) decodifica(titolo);
         osservatore.unobserve(voce.target);
       }
     });
