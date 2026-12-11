@@ -5,12 +5,12 @@
    ========================================================================== */
 
 /* ---------- Font ---------- */
-/* Share Tech Mono (SIL Open Font License, vedi assets/fonts/OFL.txt).
+/* JetBrains Mono (SIL Open Font License, vedi assets/fonts/OFL.txt).
    Incorporato nel sito: stesso aspetto su tutti i sistemi e dispositivi. */
 @font-face {
-  font-family: "Share Tech Mono";
-  src: url("../fonts/ShareTechMono-Regular.ttf") format("truetype");
-  font-weight: 400;
+  font-family: "JetBrains Mono";
+  src: url("../fonts/JetBrainsMono-Variable.ttf") format("truetype");
+  font-weight: 100 800;
   font-style: normal;
   font-display: swap;
 }
@@ -25,8 +25,8 @@
   --magenta: #ff2bd6;
   --line: #1d2130;
   /* Un solo font per tutto il sito */
-  --font-mono: "Share Tech Mono", monospace;
-  --font-sans: "Share Tech Mono", monospace;
+  --font-mono: "JetBrains Mono", monospace;
+  --font-sans: "JetBrains Mono", monospace;
   --radius: 6px;
   --container: min(1080px, 100% - 2.5rem);
   --header-h: 64px;
