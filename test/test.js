@@ -1,30 +1,26 @@
-// Sfondo glitch della sottopagina test.
+// Sfondo della sottopagina test.
 // Tutto disegnato da zero con canvas: nessun codice o testo di terzi.
-// Una scena di base resta ferma. Ogni 1,5–4 secondi arriva uno "scatto" di 2–4 fotogrammi,
-// e ogni scatto usa uno stile diverso scelto a caso:
-//   1. fasce orizzontali spostate
-//   2. colonne verticali spostate
-//   3. blocchi pixel copiati da un altro punto
-//   4. separazione cromatica (immagine sdoppiata)
-//   5. statico TV leggero
-// Niente lampeggi a schermo intero, così resta leggibile e non affaticante.
-// Con "riduci movimento" disegna solo la scena statica.
+// Un campo di particelle che scorre in continuo, con scie e aloni fluidi che si muovono lenti.
+// Ogni tanto le particelle "saltano" di colpo e arriva uno strappo glitch
+// (fascia spostata, colonna spostata o immagine sdoppiata) per pochi fotogrammi.
+// Niente lampeggi a schermo intero: i cambi di luminosità sono graduali.
+// Con "riduci movimento" disegna un solo fotogramma statico.
 
 (function () {
   const canvas = document.querySelector(".bg-canvas");
   if (!canvas) return;
   const ctx = canvas.getContext("2d");
-  const base = document.createElement("canvas"); // scena di base, disegnata una volta
+  const snap = document.createElement("canvas"); // copia per gli strappi glitch
 
-  const FATTORE = 4; // ogni pixel del canvas copre 4x4 pixel dello schermo
-  const FPS = 12;
+  const FATTORE = 3; // ogni pixel del canvas copre 3x3 pixel dello schermo
+  const FPS = 30;
   const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   // Tavolozze: sfondo sempre quello del sito, cambiano gli accenti
   const TAVOLOZZE = [
-    { fondo: "#07080c", accenti: ["#00f0ff", "#ff2bd6"] },
-    { fondo: "#07080c", accenti: ["#00f0ff", "#e6e8ef"] },
-    { fondo: "#07080c", accenti: ["#ff2bd6", "#8a90a2"] },
+    { fondo: "7,8,12", accenti: ["#00f0ff", "#ff2bd6", "#e6e8ef"] },
+    { fondo: "7,8,12", accenti: ["#00f0ff", "#8a90a2"] },
+    { fondo: "7,8,12", accenti: ["#ff2bd6", "#e6e8ef", "#8a90a2"] },
   ];
   const tavolozza = TAVOLOZZE[Math.floor(Math.random() * TAVOLOZZE.length)];
 
@@ -34,34 +30,35 @@
 
   let w = 0;
   let h = 0;
+  let particelle = [];
+  let aloni = [];
+  let tempo = 0;
 
-  // Scena di base: fondo, blocchi tenui, linee e scanline
-  function costruisciScena() {
-    base.width = w;
-    base.height = h;
-    const b = base.getContext("2d");
-    b.fillStyle = tavolozza.fondo;
-    b.fillRect(0, 0, w, h);
-
-    const blocchi = intero(10, 22);
-    for (let i = 0; i < blocchi; i++) {
-      b.globalAlpha = casuale(0.04, 0.12);
-      b.fillStyle = accento();
-      b.fillRect(intero(0, w), intero(0, h), intero(3, w / 5), intero(1, h / 12));
+  function creaParticelle() {
+    const n = Math.min(260, Math.max(60, Math.round((w * h) / 350)));
+    particelle = [];
+    for (let i = 0; i < n; i++) {
+      particelle.push({
+        x: casuale(0, w),
+        y: casuale(0, h),
+        vx: casuale(-0.15, 0.15),
+        vy: casuale(-0.5, -0.1), // salgono lente, come pulviscolo
+        dim: intero(1, 2),
+        colore: accento(),
+        alfa: casuale(0.3, 0.9),
+      });
     }
+  }
 
-    const linee = intero(3, 6);
-    for (let i = 0; i < linee; i++) {
-      b.globalAlpha = casuale(0.2, 0.4);
-      b.fillStyle = accento();
-      b.fillRect(intero(0, w), intero(0, h), intero(w / 10, w / 3), 1);
-    }
-
-    b.globalAlpha = 0.06;
-    b.fillStyle = "#ffffff";
-    for (let y = 0; y < h; y += 2) b.fillRect(0, y, w, 1);
-
-    b.globalAlpha = 1;
+  function creaAloni() {
+    aloni = [0, 1, 2].map(() => ({
+      x: casuale(0.2, 0.8) * w,
+      y: casuale(0.2, 0.8) * h,
+      raggio: casuale(w * 0.25, w * 0.5),
+      fase: casuale(0, Math.PI * 2),
+      velocita: casuale(0.1, 0.25),
+      colore: accento(),
+    }));
   }
 
   function ridimensiona() {
@@ -69,123 +66,126 @@
     h = Math.ceil(window.innerHeight / FATTORE);
     canvas.width = w;
     canvas.height = h;
-    costruisciScena();
+    snap.width = w;
+    snap.height = h;
+    creaParticelle();
+    creaAloni();
   }
 
-  // ---- Stili di scatto. Ognuno disegna sopra la scena di base già copiata sul canvas. ----
+  // ---- Strappi glitch: brevi, poi il campo torna normale ----
+  let fotogrammiStrappo = 0;
+  let tipoStrappo = 0;
+  let prossimoStrappo = 0;
 
-  // 1. Fasce orizzontali spostate
-  function fasceOrizzontali() {
-    const n = intero(3, 6);
-    for (let i = 0; i < n; i++) {
-      const altezza = intero(2, 6);
-      const y = intero(0, h - altezza);
-      const dx = Math.round(casuale(-w * 0.12, w * 0.12));
-      ctx.drawImage(base, 0, y, w, altezza, dx, y, w, altezza);
-      ctx.globalAlpha = 0.7;
-      ctx.fillStyle = accento();
-      ctx.fillRect(dx < 0 ? w + dx : dx, y, 2, altezza);
-      ctx.globalAlpha = 1;
-    }
-  }
-
-  // 2. Colonne verticali spostate
-  function colonneVerticali() {
-    const n = intero(3, 7);
-    for (let i = 0; i < n; i++) {
-      const larghezza = intero(2, 6);
-      const x = intero(0, w - larghezza);
-      const dy = Math.round(casuale(-h * 0.08, h * 0.08));
-      ctx.drawImage(base, x, 0, larghezza, h, x, dy, larghezza, h);
-      ctx.globalAlpha = 0.6;
-      ctx.fillStyle = accento();
-      ctx.fillRect(x, dy < 0 ? h + dy : dy, larghezza, 1);
-      ctx.globalAlpha = 1;
-    }
-  }
-
-  // 3. Blocchi pixel copiati da un altro punto dello schermo
-  function blocchiPixel() {
-    const n = intero(6, 12);
-    for (let i = 0; i < n; i++) {
-      const lato = intero(3, 10);
-      const x = intero(0, w - lato);
-      const y = intero(0, h - lato);
-      const sx = intero(0, w - lato);
-      const sy = intero(0, h - lato);
-      ctx.drawImage(base, sx, sy, lato, lato, x, y, lato, lato);
-    }
-  }
-
-  // 4. Separazione cromatica: due copie sfalsate, come un'immagine sdoppiata
-  function separazioneCromatica() {
-    const s = intero(1, 3);
-    ctx.globalAlpha = 0.45;
-    ctx.drawImage(base, s, 0);
-    ctx.drawImage(base, -s, 0);
-    ctx.globalAlpha = 0.25;
-    ctx.fillStyle = accento();
-    ctx.fillRect(0, intero(0, h), w, intero(1, 3));
-    ctx.globalAlpha = 1;
-  }
-
-  // 5. Statico TV leggero: pixel sparsi su poche righe
-  function statico() {
-    const righe = intero(4, 10);
-    for (let i = 0; i < righe; i++) {
-      const y = intero(0, h - 1);
-      ctx.globalAlpha = casuale(0.2, 0.5);
-      ctx.fillStyle = accento();
-      for (let x = 0; x < w; x += intero(2, 5)) {
-        ctx.fillRect(x, y, 1, 1);
+  function strappo() {
+    snap.getContext("2d").drawImage(canvas, 0, 0);
+    const sn = snap.getContext("2d");
+    if (tipoStrappo === 0) {
+      // fasce orizzontali spostate
+      const n = intero(3, 6);
+      for (let i = 0; i < n; i++) {
+        const altezza = intero(2, 5);
+        const y = intero(0, Math.max(0, h - altezza));
+        const dx = Math.round(casuale(-w * 0.1, w * 0.1));
+        ctx.drawImage(snap, 0, y, w, altezza, dx, y, w, altezza);
       }
+    } else if (tipoStrappo === 1) {
+      // colonne verticali spostate
+      const n = intero(3, 6);
+      for (let i = 0; i < n; i++) {
+        const larghezza = intero(2, 5);
+        const x = intero(0, Math.max(0, w - larghezza));
+        const dy = Math.round(casuale(-h * 0.07, h * 0.07));
+        ctx.drawImage(snap, x, 0, larghezza, h, x, dy, larghezza, h);
+      }
+    } else {
+      // immagine sdoppiata con una riga colorata
+      ctx.globalAlpha = 0.5;
+      ctx.drawImage(snap, 2, 0);
+      ctx.drawImage(snap, -2, 0);
+      ctx.globalAlpha = 1;
+      ctx.fillStyle = accento();
+      ctx.fillRect(0, intero(0, h - 1), w, 1);
     }
-    ctx.globalAlpha = 1;
+    void sn;
   }
 
-  const STILI = [fasceOrizzontali, colonneVerticali, blocchiPixel, separazioneCromatica, statico];
-  let stileScelto = STILI[0];
-
-  // ---- Ciclo di disegno ----
-
-  let fotogrammiScatto = 0;
-
+  // ---- Un fotogramma ----
   function disegna() {
-    ctx.globalAlpha = 1;
-    ctx.drawImage(base, 0, 0);
-    if (fotogrammiScatto > 0) {
-      stileScelto();
-      fotogrammiScatto--;
+    // scie: si copre il fotogramma precedente con un velo quasi trasparente
+    ctx.globalCompositeOperation = "source-over";
+    ctx.fillStyle = `rgba(${tavolozza.fondo},0.22)`;
+    ctx.fillRect(0, 0, w, h);
+
+    // aloni fluidi che si muovono lenti
+    ctx.globalCompositeOperation = "lighter";
+    for (const a of aloni) {
+      const x = a.x + Math.sin(tempo * a.velocita + a.fase) * w * 0.12;
+      const y = a.y + Math.cos(tempo * a.velocita * 0.8 + a.fase) * h * 0.12;
+      const g = ctx.createRadialGradient(x, y, 0, x, y, a.raggio);
+      g.addColorStop(0, a.colore + "22");
+      g.addColorStop(1, a.colore + "00");
+      ctx.fillStyle = g;
+      ctx.fillRect(x - a.raggio, y - a.raggio, a.raggio * 2, a.raggio * 2);
     }
+
+    // particelle
+    for (const p of particelle) {
+      p.x += p.vx;
+      p.y += p.vy;
+      // a volte un salto di colpo, tipico del glitch
+      if (Math.random() < 0.003) p.x += intero(-5, 5);
+      if (p.y < -2) {
+        p.y = h + 2;
+        p.x = casuale(0, w);
+      }
+      if (p.x < -2) p.x = w + 2;
+      if (p.x > w + 2) p.x = -2;
+      ctx.globalAlpha = p.alfa;
+      ctx.fillStyle = p.colore;
+      ctx.fillRect(Math.round(p.x), Math.round(p.y), p.dim, p.dim);
+    }
+    ctx.globalAlpha = 1;
+    ctx.globalCompositeOperation = "source-over";
+
+    // strappo glitch, se in corso
+    if (fotogrammiStrappo > 0) {
+      strappo();
+      fotogrammiStrappo--;
+    }
+
+    // scanline leggere sopra a tutto
+    ctx.globalAlpha = 0.07;
+    ctx.fillStyle = "#ffffff";
+    for (let y = 0; y < h; y += 2) ctx.fillRect(0, y, w, 1);
+    ctx.globalAlpha = 1;
   }
 
   ridimensiona();
-  disegna();
+  // primo fotogramma pieno, così lo sfondo non parte vuoto
+  ctx.fillStyle = `rgb(${tavolozza.fondo})`;
+  ctx.fillRect(0, 0, w, h);
+  for (let i = 0; i < 40; i++) disegna();
 
   if (prefersReducedMotion) return;
 
   window.addEventListener("resize", () => {
     ridimensiona();
-    disegna();
   });
 
-  let prossimoScatto = performance.now() + casuale(1500, 4000);
+  prossimoStrappo = performance.now() + casuale(1200, 3500);
   let ultimo = 0;
 
   function ciclo(t) {
     requestAnimationFrame(ciclo);
     if (document.hidden || t - ultimo < 1000 / FPS) return;
     ultimo = t;
+    tempo += 0.02;
 
-    if (fotogrammiScatto === 0 && t >= prossimoScatto) {
-      // ogni scatto sceglie uno stile diverso da quello precedente
-      let nuovo;
-      do {
-        nuovo = STILI[intero(0, STILI.length - 1)];
-      } while (nuovo === stileScelto && STILI.length > 1);
-      stileScelto = nuovo;
-      fotogrammiScatto = intero(2, 4);
-      prossimoScatto = t + casuale(1500, 4000);
+    if (fotogrammiStrappo === 0 && t >= prossimoStrappo) {
+      tipoStrappo = intero(0, 2);
+      fotogrammiStrappo = intero(3, 6);
+      prossimoStrappo = t + casuale(1200, 3500);
     }
     disegna();
   }
