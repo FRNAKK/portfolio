@@ -41,8 +41,8 @@
       particelle.push({
         x: casuale(0, w),
         y: casuale(0, h),
-        vx: casuale(-0.15, 0.15),
-        vy: casuale(-0.5, -0.1), // salgono lente, come pulviscolo
+        vx: casuale(-0.4, 0.4),
+        vy: casuale(-1.4, -0.5), // salgono come pulviscolo, si vedono bene
         dim: intero(1, 2),
         colore: accento(),
         alfa: casuale(0.3, 0.9),
@@ -56,7 +56,7 @@
       y: casuale(0.2, 0.8) * h,
       raggio: casuale(w * 0.25, w * 0.5),
       fase: casuale(0, Math.PI * 2),
-      velocita: casuale(0.1, 0.25),
+      velocita: casuale(0.3, 0.6),
       colore: accento(),
     }));
   }
@@ -173,7 +173,7 @@
     ridimensiona();
   });
 
-  prossimoStrappo = performance.now() + casuale(1200, 3500);
+  prossimoStrappo = performance.now() + casuale(800, 2500);
   let ultimo = 0;
 
   function ciclo(t) {
@@ -185,7 +185,7 @@
     if (fotogrammiStrappo === 0 && t >= prossimoStrappo) {
       tipoStrappo = intero(0, 2);
       fotogrammiStrappo = intero(3, 6);
-      prossimoStrappo = t + casuale(1200, 3500);
+      prossimoStrappo = t + casuale(800, 2500);
     }
     disegna();
   }
