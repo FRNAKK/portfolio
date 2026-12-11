@@ -498,33 +498,49 @@ main > section > h1 {
 }
 
 .splash-inner {
-  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
   padding: 1.5rem;
-  max-width: 100%;
+  text-align: center;
 }
 
 .splash-name {
   font-size: clamp(1.4rem, 0.6rem + 4.5vw, 4.25rem);
   font-weight: 700;
   letter-spacing: 0.06em;
+  /* compensa lo spazio finale dell'ultima lettera, così il nome è centrato */
+  padding-left: 0.06em;
   margin: 0 0 1.5rem;
-  white-space: nowrap;
+  text-align: center;
   animation: splash-distort 0.22s steps(2) infinite;
 }
 
 .splash-status {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
   font-family: var(--font-mono);
   color: var(--cyan);
   font-size: 0.95rem;
   margin: 0;
-  white-space: pre;
+  white-space: nowrap;
+}
+
+.splash-bar {
+  display: inline-block;
+  width: 20ch;
+  text-align: left;
 }
 
 .splash-pct {
   color: var(--magenta);
   display: inline-block;
   min-width: 4ch;
-  text-align: right;
+  text-align: left;
 }
 
 .splash-hint {
