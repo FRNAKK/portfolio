@@ -566,14 +566,55 @@ main > section > h1 {
 }
 
 .duck-body {
-  animation: duck-bob 0.5s steps(2) infinite;
+  animation: duck-bob 0.3s steps(2) infinite;
   animation-delay: var(--d, 0s);
 }
 
 .duck .arm {
   transform-origin: 34px 28px;
-  animation: duck-hammer 0.5s steps(2) infinite alternate;
+  animation: duck-hammer 0.3s steps(2) infinite alternate;
   animation-delay: var(--d, 0s);
+}
+
+.duck .spark {
+  fill: var(--magenta);
+  transform-box: fill-box;
+  transform-origin: center;
+  opacity: 0;
+  animation: duck-spark 0.3s steps(2) infinite;
+  animation-delay: var(--d, 0s);
+}
+
+/* Blocchi del sito che si costruiscono con il caricamento */
+.splash-build {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 6px;
+  height: 64px;
+  margin: 0 auto 0.75rem;
+}
+
+.splash-build span {
+  width: 26px;
+  border: 1px solid var(--cyan);
+  opacity: 0.2;
+}
+
+.splash-build span.is-built {
+  background: var(--cyan);
+  opacity: 0.9;
+  animation: block-in 0.25s steps(3) 1;
+}
+
+@keyframes block-in {
+  0%   { transform: translateY(-8px); opacity: 0; }
+  100% { transform: none; opacity: 0.9; }
+}
+
+@keyframes duck-spark {
+  0%   { opacity: 0; transform: scale(0.4); }
+  100% { opacity: 1; transform: scale(1.4); }
 }
 
 .splash-ground {
@@ -591,8 +632,9 @@ main > section > h1 {
 }
 
 @keyframes duck-bob {
-  0%   { transform: translateY(0); }
-  100% { transform: translateY(2px); }
+  0%   { transform: translate(0, 0); }
+  50%  { transform: translate(-1px, -2px); }
+  100% { transform: translate(1px, 0); }
 }
 
 @keyframes ground-move {

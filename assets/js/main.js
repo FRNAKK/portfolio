@@ -218,6 +218,7 @@ function anatra(ritardo) {
           <rect class="hammer" x="16" y="6" width="12" height="7"/>
         </g>
       </g>
+      <circle class="spark" cx="11" cy="9" r="2.2"/>
     </svg>`;
 }
 
@@ -229,6 +230,9 @@ function avviaSplash() {
   splash.innerHTML = `
     <div class="splash-inner">
       <h1 class="splash-name glitch" data-text="FRNAKKING YOUR PAGE">FRNAKKING YOUR PAGE</h1>
+      <div class="splash-build" aria-hidden="true">
+        <span style="height:24px"></span><span style="height:44px"></span><span style="height:34px"></span><span style="height:58px"></span><span style="height:40px"></span>
+      </div>
       <div class="splash-ducks" aria-hidden="true">${anatra(0)}${anatra(0.2)}${anatra(0.4)}</div>
       <div class="splash-ground" aria-hidden="true"></div>
       <p class="splash-status"><span>CARICAMENTO </span><span class="splash-bar"></span> <span class="splash-pct">0%</span></p>
@@ -241,7 +245,11 @@ function avviaSplash() {
   const percentuale = splash.querySelector(".splash-pct");
   const LARGHEZZA_BARRA = 20;
 
+  const blocchi = splash.querySelectorAll(".splash-build span");
+
   function aggiorna(p) {
+    // ogni blocco del sito compare quando la barra supera la sua soglia
+    blocchi.forEach((b, i) => b.classList.toggle("is-built", p >= (i + 1) / (blocchi.length + 1)));
     const piene = Math.round(p * LARGHEZZA_BARRA);
     barra.textContent = "█".repeat(piene) + "░".repeat(LARGHEZZA_BARRA - piene);
     percentuale.textContent = Math.round(p * 100) + "%";
