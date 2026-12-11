@@ -208,7 +208,7 @@ function avviaSplash() {
   splash.className = "splash";
   splash.innerHTML = `
     <div class="splash-inner">
-      <h1 class="splash-name glitch" data-text="GABRIELE FRANCHINO">GABRIELE FRANCHINO</h1>
+      <h1 class="splash-name glitch" data-text="FRNAKKING YOUR PAGE">FRNAKKING YOUR PAGE</h1>
       <p class="splash-status"><span>CARICAMENTO </span><span class="splash-bar"></span> <span class="splash-pct">0%</span></p>
     </div>`;
   document.body.prepend(splash);
