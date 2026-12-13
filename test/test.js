@@ -378,7 +378,15 @@ document.querySelector(".test-refresh")?.addEventListener("click", (e) => {
   location.reload();
 });
 
-// Clic o tocco ovunque sullo schermo: si torna alla home
-document.addEventListener("click", () => {
-  location.href = "../index.html";
+// Clic o tocco solo sull'anatra: si torna alla home. Il resto della pagina non reagisce.
+document.addEventListener("click", (e) => {
+  const anatra = particelle.find((p) => p.anatra);
+  if (!anatra) return;
+  // l'anatra è circa 18 px del canvas; si allarga un po' l'area per il dito
+  const cx = e.clientX / FATTORE;
+  const cy = e.clientY / FATTORE;
+  const raggio = 14;
+  if (Math.hypot(cx - anatra.x, cy - anatra.y) <= raggio) {
+    location.href = "../index.html";
+  }
 });
