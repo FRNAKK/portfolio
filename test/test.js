@@ -370,6 +370,49 @@
     disegna();
   }
   requestAnimationFrame(ciclo);
+
+// Tocco o clic solo sull'anatra: si torna alla home. Il resto della pagina non reagisce.
+// Si usa pointerup/touchend (non "click"): su iOS e su alcuni browser mobili il click
+// non arriva per elementi non cliccabili. Uno strisciare del dito non conta come tocco.
+function anatraColpita(clientX, clientY) {
+  const anatra = particelle.find((p) => p.anatra);
+  if (!anatra) return false;
+  // l'anatra è circa 18 px del canvas; si allarga un po' l'area per il dito
+  const cx = clientX / FATTORE;
+  const cy = clientY / FATTORE;
+  return Math.hypot(cx - anatra.x, cy - anatra.y) <= 14;
+}
+
+let inizioTocco = null;
+function inizia(clientX, clientY) {
+  inizioTocco = { x: clientX, y: clientY };
+}
+function termina(clientX, clientY, target) {
+  if (!inizioTocco) return;
+  const spostamento = Math.hypot(clientX - inizioTocco.x, clientY - inizioTocco.y);
+  inizioTocco = null;
+  if (spostamento > 12) return; // è uno strisciare, non un tocco
+  if (target && target.closest && target.closest(".test-refresh")) return;
+  if (anatraColpita(clientX, clientY)) location.href = "../index.html";
+}
+
+if (window.PointerEvent) {
+  window.addEventListener("pointerdown", (e) => inizia(e.clientX, e.clientY), { passive: true });
+  window.addEventListener("pointerup", (e) => termina(e.clientX, e.clientY, e.target), { passive: true });
+  window.addEventListener("pointercancel", () => (inizioTocco = null), { passive: true });
+} else {
+  window.addEventListener("touchstart", (e) => {
+    const t = e.changedTouches[0];
+    inizia(t.clientX, t.clientY);
+  }, { passive: true });
+  window.addEventListener("touchend", (e) => {
+    const t = e.changedTouches[0];
+    termina(t.clientX, t.clientY, e.target);
+  }, { passive: true });
+  window.addEventListener("mousedown", (e) => inizia(e.clientX, e.clientY), { passive: true });
+  window.addEventListener("mouseup", (e) => termina(e.clientX, e.clientY, e.target), { passive: true });
+}
+
 })();
 
 // Il pulsante aggiorna la pagina: lo sfondo viene ricostruito con colori e forme nuovi
@@ -378,15 +421,3 @@ document.querySelector(".test-refresh")?.addEventListener("click", (e) => {
   location.reload();
 });
 
-// Clic o tocco solo sull'anatra: si torna alla home. Il resto della pagina non reagisce.
-document.addEventListener("click", (e) => {
-  const anatra = particelle.find((p) => p.anatra);
-  if (!anatra) return;
-  // l'anatra è circa 18 px del canvas; si allarga un po' l'area per il dito
-  const cx = e.clientX / FATTORE;
-  const cy = e.clientY / FATTORE;
-  const raggio = 14;
-  if (Math.hypot(cx - anatra.x, cy - anatra.y) <= raggio) {
-    location.href = "../index.html";
-  }
-});
