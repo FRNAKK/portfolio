@@ -8,6 +8,10 @@ body.test-page {
 }
 
 .test-page {
+  /* il trascinamento del dito non deve selezionare il testo: resterebbe evidenziato sopra l'effetto */
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
   background: var(--bg);
   /* il tocco resta alla pagina: il browser non annulla il trascinamento per lo scroll */
   touch-action: none;
@@ -37,6 +41,9 @@ body.test-page {
 
 .test-refresh {
   pointer-events: auto;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
   font-size: clamp(0.9rem, 0.8rem + 0.8vw, 1.4rem);
   letter-spacing: 0.08em;
   white-space: nowrap;
