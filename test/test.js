@@ -34,15 +34,85 @@
   let aloni = [];
   let tempo = 0;
 
+  // ---- Puntatore: cursore o dito che trascina. Le particelle vicine ne sono attratte ----
+  const puntatore = { x: 0, y: 0, vx: 0, vy: 0, attivo: false, premuto: false, tocco: false };
+  const RAGGIO_CAMPO = 60; // in unità del canvas (circa 180 px a schermo)
+  const FORZA_CAMPO = 0.06;
+
+  function aggiornaPuntatore(clientX, clientY, tipo) {
+    const x = clientX / FATTORE;
+    const y = clientY / FATTORE;
+    if (tipo === "down") {
+      puntatore.premuto = true;
+      puntatore.attivo = true;
+    } else if (tipo === "up") {
+      puntatore.premuto = false;
+      if (puntatore.tocco) puntatore.attivo = false; // sul tocco il campo c'è solo mentre si trascina
+    } else if (tipo === "leave") {
+      puntatore.attivo = false;
+    } else {
+      // "move": il campo segue il movimento; il tocco conta solo mentre è premuto
+      if (puntatore.tocco && !puntatore.premuto) return;
+      puntatore.attivo = true;
+      puntatore.vx = puntatore.vx * 0.6 + (x - puntatore.x) * 0.4;
+      puntatore.vy = puntatore.vy * 0.6 + (y - puntatore.y) * 0.4;
+    }
+    puntatore.x = x;
+    puntatore.y = y;
+  }
+
+  if (window.PointerEvent) {
+    window.addEventListener("pointermove", (e) => {
+      puntatore.tocco = e.pointerType === "touch";
+      aggiornaPuntatore(e.clientX, e.clientY, "move");
+    }, { passive: true });
+    window.addEventListener("pointerdown", (e) => {
+      puntatore.tocco = e.pointerType === "touch";
+      aggiornaPuntatore(e.clientX, e.clientY, "down");
+    }, { passive: true });
+    window.addEventListener("pointerup", (e) => {
+      aggiornaPuntatore(e.clientX, e.clientY, "up");
+    }, { passive: true });
+    window.addEventListener("pointercancel", () => aggiornaPuntatore(0, 0, "up"), { passive: true });
+    document.addEventListener("pointerleave", () => aggiornaPuntatore(0, 0, "leave"));
+  } else {
+    // Browser senza eventi pointer: mouse e tocco separati
+    window.addEventListener("mousemove", (e) => {
+      puntatore.tocco = false;
+      aggiornaPuntatore(e.clientX, e.clientY, "move");
+    }, { passive: true });
+    window.addEventListener("mousedown", (e) => {
+      puntatore.tocco = false;
+      aggiornaPuntatore(e.clientX, e.clientY, "down");
+    }, { passive: true });
+    window.addEventListener("mouseup", (e) => aggiornaPuntatore(e.clientX, e.clientY, "up"), { passive: true });
+    window.addEventListener("touchstart", (e) => {
+      const t = e.touches[0];
+      puntatore.tocco = true;
+      aggiornaPuntatore(t.clientX, t.clientY, "down");
+    }, { passive: true });
+    window.addEventListener("touchmove", (e) => {
+      const t = e.touches[0];
+      puntatore.tocco = true;
+      aggiornaPuntatore(t.clientX, t.clientY, "move");
+    }, { passive: true });
+    window.addEventListener("touchend", () => aggiornaPuntatore(0, 0, "up"), { passive: true });
+    window.addEventListener("touchcancel", () => aggiornaPuntatore(0, 0, "up"), { passive: true });
+  }
+
   function creaParticelle() {
     const n = Math.min(260, Math.max(60, Math.round((w * h) / 350)));
     particelle = [];
     for (let i = 0; i < n; i++) {
+      const vx = casuale(-0.4, 0.4);
+      const vy = casuale(-1.4, -0.5); // salgono come pulviscolo, si vedono bene
       particelle.push({
         x: casuale(0, w),
         y: casuale(0, h),
-        vx: casuale(-0.4, 0.4),
-        vy: casuale(-1.4, -0.5), // salgono come pulviscolo, si vedono bene
+        vx,
+        vy,
+        bvx: vx, // velocità di base: il campo le sposta, poi tornano lentamente
+        bvy: vy,
         dim: intero(1, 2),
         colore: accento(),
         alfa: casuale(0.3, 0.9),
@@ -194,7 +264,28 @@
     }
 
     // particelle
+    // il movimento del puntatore si smorza ad ogni fotogramma
+    puntatore.vx *= 0.85;
+    puntatore.vy *= 0.85;
+
     for (const p of particelle) {
+      // campo gravitazionale leggero: attrazione verso il puntatore e trascinamento nel movimento
+      if (puntatore.attivo) {
+        const dx = puntatore.x - p.x;
+        const dy = puntatore.y - p.y;
+        const d = Math.sqrt(dx * dx + dy * dy);
+        if (d < RAGGIO_CAMPO && d > 0.5) {
+          const forza = (1 - d / RAGGIO_CAMPO) * FORZA_CAMPO;
+          p.vx += (dx / d) * forza + puntatore.vx * 0.04 * (1 - d / RAGGIO_CAMPO);
+          p.vy += (dy / d) * forza + puntatore.vy * 0.04 * (1 - d / RAGGIO_CAMPO);
+        }
+      }
+      // velocità limitata, poi ritorno lento alla deriva di base
+      p.vx = Math.max(-2.5, Math.min(2.5, p.vx));
+      p.vy = Math.max(-2.5, Math.min(2.5, p.vy));
+      p.vx += (p.bvx - p.vx) * 0.015;
+      p.vy += (p.bvy - p.vy) * 0.015;
+
       p.x += p.vx;
       p.y += p.vy;
       // a volte un salto di colpo, tipico del glitch
