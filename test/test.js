@@ -46,8 +46,72 @@
         dim: intero(1, 2),
         colore: accento(),
         alfa: casuale(0.3, 0.9),
+        anatra: false,
       });
     }
+    // Alcune particelle diventano anatre: stessa velocità, stessa scia
+    const quante = Math.max(3, Math.round(n / 50));
+    for (let i = 0; i < quante; i++) {
+      const p = particelle[Math.floor(Math.random() * particelle.length)];
+      p.anatra = true;
+      p.fase = casuale(0, Math.PI * 2);
+    }
+  }
+
+  // ---- Anatra disegnata sul canvas (stesso disegno della splash) ----
+  // Il disegno è in unità di 70x50 (come il viewBox SVG), scalato a pochi pixel del canvas.
+  const ANATRA_SCALA = 0.26; // 70 unità = 18 pixel del canvas (circa 55 px a schermo)
+
+  function disegnaAnatra(p) {
+    const dir = p.vx < 0 ? -1 : 1;
+    const oscilla = Math.sin(tempo * 9 + p.fase); // martello su e giù a scatti, come la splash
+    const angoloBraccio = (oscilla > 0 ? 25 : -35) * (Math.PI / 180);
+    ctx.save();
+    ctx.translate(Math.round(p.x), Math.round(p.y));
+    ctx.scale(dir * ANATRA_SCALA, ANATRA_SCALA);
+    ctx.translate(-35, -25);
+    ctx.lineWidth = 6;
+    ctx.lineJoin = "round";
+    ctx.lineCap = "round";
+    ctx.strokeStyle = p.colore;
+    ctx.fillStyle = `rgb(${tavolozza.fondo})`;
+
+    ctx.beginPath(); // coda
+    ctx.moveTo(8, 30); ctx.lineTo(2, 24); ctx.lineTo(4, 34); ctx.closePath();
+    ctx.fill(); ctx.stroke();
+
+    ctx.beginPath(); // corpo
+    ctx.ellipse(28, 32, 17, 10, 0, 0, Math.PI * 2);
+    ctx.fill(); ctx.stroke();
+
+    ctx.beginPath(); // testa
+    ctx.arc(45, 18, 8, 0, Math.PI * 2);
+    ctx.fill(); ctx.stroke();
+
+    ctx.fillStyle = "#ff2bd6"; // becco
+    ctx.beginPath(); ctx.moveTo(52, 17); ctx.lineTo(62, 20); ctx.lineTo(52, 23); ctx.closePath();
+    ctx.fill();
+
+    ctx.fillStyle = "#00f0ff"; // occhio
+    ctx.beginPath(); ctx.arc(47, 16, 1.6, 0, Math.PI * 2); ctx.fill();
+
+    ctx.strokeStyle = p.colore; // zampe
+    ctx.beginPath(); ctx.moveTo(20, 41); ctx.lineTo(20, 47); ctx.moveTo(34, 41); ctx.lineTo(34, 47); ctx.stroke();
+
+    ctx.save(); // braccio con martello
+    ctx.translate(34, 28);
+    ctx.rotate(angoloBraccio);
+    ctx.translate(-34, -28);
+    ctx.beginPath(); ctx.moveTo(34, 28); ctx.lineTo(22, 12); ctx.stroke();
+    ctx.fillStyle = "#ff2bd6";
+    ctx.fillRect(16, 6, 12, 7);
+    ctx.restore();
+
+    if (oscilla > 0) { // scintilla all'impatto
+      ctx.fillStyle = "#ff2bd6";
+      ctx.beginPath(); ctx.arc(11, 9, 2.2, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.restore();
   }
 
   function creaAloni() {
@@ -141,6 +205,11 @@
       }
       if (p.x < -2) p.x = w + 2;
       if (p.x > w + 2) p.x = -2;
+      if (p.anatra) {
+        ctx.globalAlpha = 0.95;
+        disegnaAnatra(p);
+        continue;
+      }
       ctx.globalAlpha = p.alfa;
       ctx.fillStyle = p.colore;
       ctx.fillRect(Math.round(p.x), Math.round(p.y), p.dim, p.dim);
