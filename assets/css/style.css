@@ -585,23 +585,31 @@ main > section > h1 {
   animation-delay: var(--d, 0s);
 }
 
-/* Fila di anatre decorative (hero, footer, test): martellano in loop */
-.duck-strip {
-  display: flex;
-  align-items: flex-end;
-  justify-content: center;
-  gap: clamp(0.75rem, 4vw, 2.5rem);
-  margin: 1.5rem auto 0;
+/* Anatre decorative in posizioni casuali: stanno dietro al contenuto
+   (z-index negativo) e non ricevono il mouse, così non coprono né bloccano nulla */
+.anatre-layer {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  z-index: -1;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.anatra-pos {
+  position: absolute;
   opacity: 0.85;
 }
 
-.duck-strip .duck {
-  width: clamp(40px, 6vw, 56px);
+.anatra-pos .duck {
+  width: 100%;
+  height: auto;
 }
 
 /* Con "riduci movimento" le anatre restano ferme */
 @media (prefers-reduced-motion: reduce) {
-  .duck-strip *,
+  .anatre-layer *,
   .splash-ducks * {
     animation: none !important;
   }
