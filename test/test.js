@@ -258,9 +258,9 @@
       const g = ctx.createRadialGradient(x, y, 0, x, y, a.raggio);
       // sfumatura graduale su più punti, senza un bordo netto che faccia "palla"
       // più leggero: il centro resta colorato, non si schiarisce
-      g.addColorStop(0, a.colore + "14");
-      g.addColorStop(0.35, a.colore + "0d");
-      g.addColorStop(0.7, a.colore + "05");
+      g.addColorStop(0, a.colore + "0a");
+      g.addColorStop(0.35, a.colore + "06");
+      g.addColorStop(0.7, a.colore + "03");
       g.addColorStop(1, a.colore + "00");
       ctx.fillStyle = g;
       ctx.fillRect(x - a.raggio, y - a.raggio, a.raggio * 2, a.raggio * 2);
