@@ -283,8 +283,10 @@
         if (d < raggio && d > 0.5) {
           const forza = (1 - d / raggio) * intensita;
           // segno negativo: le particelle vicine al puntatore vengono respinte
-          p.vx += -(dx / d) * forza + puntatore.vx * 0.05 * (1 - d / raggio);
-          p.vy += -(dy / d) * forza + puntatore.vy * 0.05 * (1 - d / raggio);
+          // sul tocco l'anatra segue la direzione dello strisciare del dito, non solo il singolo punto
+          const trascina = p.anatra && puntatore.tocco ? 0.3 : 0.05;
+          p.vx += -(dx / d) * forza + puntatore.vx * trascina * (1 - d / raggio);
+          p.vy += -(dy / d) * forza + puntatore.vy * trascina * (1 - d / raggio);
         }
       }
       // velocità limitata (più alta per le anatre), poi ritorno lento alla deriva di base
