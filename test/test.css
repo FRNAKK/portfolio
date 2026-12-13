@@ -1,10 +1,17 @@
-/* Stili della sottopagina test: sfondo glitch a schermo intero. */
+/* Stili della sottopagina test: schermata fissa con sfondo glitch e un solo pulsante. */
+
+/* La pagina sta ferma allo schermo: niente scorrimento, si adatta alla finestra */
+html:has(body.test-page),
+body.test-page {
+  height: 100%;
+  overflow: hidden;
+}
 
 .test-page {
   background: var(--bg);
 }
 
-/* Il canvas sta sotto a tutto il contenuto e non riceve il mouse.
+/* Il canvas sta sotto a tutto e non riceve il mouse.
    Disegnato a bassa risoluzione e ingrandito, così resta leggero. */
 .bg-canvas {
   position: fixed;
@@ -16,28 +23,20 @@
   image-rendering: pixelated;
 }
 
-/* Pannello leggibile sopra lo sfondo */
-.test-panel {
-  margin: clamp(2rem, 8vw, 6rem) auto;
-  padding: clamp(1.25rem, 4vw, 2.5rem);
-  max-width: 640px;
-  background: rgba(7, 8, 12, 0.78);
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  backdrop-filter: blur(2px);
+/* Unico elemento visibile: il pulsante in alto */
+.test-main {
+  position: fixed;
+  inset: 0 0 auto 0;
+  display: flex;
+  justify-content: center;
+  padding: clamp(0.75rem, 3vh, 2rem) 1rem 0;
+  pointer-events: none;
 }
 
-.test-panel h1 {
-  font-size: clamp(2.2rem, 1.2rem + 5vw, 4.5rem);
-  font-weight: 700;
-  margin-bottom: 0.3em;
-}
-
-.test-panel p {
-  color: var(--muted);
-}
-
-/* Sulla sottopagina l'header è semitrasparente, così si vede lo sfondo */
-.test-page .site-header {
+.test-refresh {
+  pointer-events: auto;
+  font-size: clamp(0.9rem, 0.8rem + 0.8vw, 1.4rem);
+  letter-spacing: 0.08em;
+  white-space: nowrap;
   background: rgba(7, 8, 12, 0.6);
 }

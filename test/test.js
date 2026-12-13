@@ -352,3 +352,6 @@
   }
   requestAnimationFrame(ciclo);
 })();
+
+// Il pulsante aggiorna la pagina: lo sfondo viene ricostruito con colori e forme nuovi
+document.querySelector(".test-refresh")?.addEventListener("click", () => location.reload());
