@@ -188,7 +188,7 @@
     aloni = [0, 1, 2].map(() => ({
       x: casuale(0.2, 0.8) * w,
       y: casuale(0.2, 0.8) * h,
-      raggio: casuale(w * 0.25, w * 0.5),
+      raggio: casuale(w * 0.7, w * 1.1), // aloni grandi: una luce ampia, non una pallina
       fase: casuale(0, Math.PI * 2),
       velocita: casuale(0.3, 0.6),
       colore: accento(),
@@ -257,7 +257,10 @@
       const x = a.x + Math.sin(tempo * a.velocita + a.fase) * w * 0.12;
       const y = a.y + Math.cos(tempo * a.velocita * 0.8 + a.fase) * h * 0.12;
       const g = ctx.createRadialGradient(x, y, 0, x, y, a.raggio);
-      g.addColorStop(0, a.colore + "22");
+      // sfumatura graduale su più punti, senza un bordo netto che faccia "palla"
+      g.addColorStop(0, a.colore + "26");
+      g.addColorStop(0.35, a.colore + "1a");
+      g.addColorStop(0.7, a.colore + "08");
       g.addColorStop(1, a.colore + "00");
       ctx.fillStyle = g;
       ctx.fillRect(x - a.raggio, y - a.raggio, a.raggio * 2, a.raggio * 2);
