@@ -17,10 +17,11 @@
   const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   // Tavolozze: sfondo sempre quello del sito, cambiano gli accenti
+  // Tema vaporwave: fondo viola scuro, accenti rosa, ciano, viola e menta (niente bianco)
   const TAVOLOZZE = [
-    { fondo: "7,8,12", accenti: ["#00f0ff", "#ff2bd6", "#e6e8ef"] },
-    { fondo: "7,8,12", accenti: ["#00f0ff", "#8a90a2"] },
-    { fondo: "7,8,12", accenti: ["#ff2bd6", "#e6e8ef", "#8a90a2"] },
+    { fondo: "14,6,26", accenti: ["#ff71ce", "#b967ff", "#01cdfe"] },
+    { fondo: "14,6,26", accenti: ["#05ffa1", "#01cdfe", "#b967ff"] },
+    { fondo: "14,6,26", accenti: ["#ff71ce", "#01cdfe", "#05ffa1"] },
   ];
   const tavolozza = TAVOLOZZE[Math.floor(Math.random() * TAVOLOZZE.length)];
 
@@ -249,15 +250,17 @@
     ctx.fillRect(0, 0, w, h);
 
     // aloni fluidi che si muovono lenti
-    ctx.globalCompositeOperation = "lighter";
+    // sovrapposizione normale (non "lighter"): i colori non si sommano fino al bianco
+    ctx.globalCompositeOperation = "source-over";
     for (const a of aloni) {
       const x = a.x + Math.sin(tempo * a.velocita + a.fase) * w * 0.12;
       const y = a.y + Math.cos(tempo * a.velocita * 0.8 + a.fase) * h * 0.12;
       const g = ctx.createRadialGradient(x, y, 0, x, y, a.raggio);
       // sfumatura graduale su più punti, senza un bordo netto che faccia "palla"
-      g.addColorStop(0, a.colore + "26");
-      g.addColorStop(0.35, a.colore + "1a");
-      g.addColorStop(0.7, a.colore + "08");
+      // più leggero: il centro resta colorato, non si schiarisce
+      g.addColorStop(0, a.colore + "14");
+      g.addColorStop(0.35, a.colore + "0d");
+      g.addColorStop(0.7, a.colore + "05");
       g.addColorStop(1, a.colore + "00");
       ctx.fillStyle = g;
       ctx.fillRect(x - a.raggio, y - a.raggio, a.raggio * 2, a.raggio * 2);
@@ -275,8 +278,8 @@
         const dy = puntatore.y - p.y;
         const d = Math.sqrt(dx * dx + dy * dy);
         // le anatre hanno un campo più ampio e molto più forte: il cursore non le raggiunge
-        const raggio = p.anatra ? RAGGIO_CAMPO * 1.8 : RAGGIO_CAMPO;
-        const intensita = p.anatra ? FORZA_CAMPO * 5 : FORZA_CAMPO * 2;
+        const raggio = p.anatra ? RAGGIO_CAMPO * 2.2 : RAGGIO_CAMPO;
+        const intensita = p.anatra ? FORZA_CAMPO * 10 : FORZA_CAMPO * 2;
         if (d < raggio && d > 0.5) {
           const forza = (1 - d / raggio) * intensita;
           // segno negativo: le particelle vicine al puntatore vengono respinte

@@ -9,6 +9,8 @@ body.test-page {
 
 .test-page {
   background: var(--bg);
+  /* il tocco resta alla pagina: il browser non annulla il trascinamento per lo scroll */
+  touch-action: none;
 }
 
 /* Il canvas sta sotto a tutto e non riceve il mouse.
