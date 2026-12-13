@@ -384,16 +384,18 @@ function anatraColpita(clientX, clientY) {
 }
 
 let inizioTocco = null;
+// La mira si decide al momento del tocco: appena il dito tocca, l'anatra viene respinta
+// e al rilascio non sarebbe più sotto il dito.
 function inizia(clientX, clientY) {
-  inizioTocco = { x: clientX, y: clientY };
+  inizioTocco = { x: clientX, y: clientY, colpita: anatraColpita(clientX, clientY) };
 }
 function termina(clientX, clientY, target) {
   if (!inizioTocco) return;
-  const spostamento = Math.hypot(clientX - inizioTocco.x, clientY - inizioTocco.y);
+  const { x, y, colpita } = inizioTocco;
   inizioTocco = null;
-  if (spostamento > 12) return; // è uno strisciare, non un tocco
+  if (Math.hypot(clientX - x, clientY - y) > 12) return; // è uno strisciare, non un tocco
   if (target && target.closest && target.closest(".test-refresh")) return;
-  if (anatraColpita(clientX, clientY)) location.href = "../index.html";
+  if (colpita) location.href = "../index.html";
 }
 
 if (window.PointerEvent) {
