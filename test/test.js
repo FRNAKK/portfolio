@@ -119,13 +119,10 @@
         anatra: false,
       });
     }
-    // Alcune particelle diventano anatre: stessa velocità, stessa scia
-    const quante = Math.max(3, Math.round(n / 50));
-    for (let i = 0; i < quante; i++) {
-      const p = particelle[Math.floor(Math.random() * particelle.length)];
-      p.anatra = true;
-      p.fase = casuale(0, Math.PI * 2);
-    }
+    // Una sola anatra per volta: stessa velocità e stessa scia delle particelle
+    const p = particelle[Math.floor(Math.random() * particelle.length)];
+    p.anatra = true;
+    p.fase = casuale(0, Math.PI * 2);
   }
 
   // ---- Anatra disegnata sul canvas (stesso disegno della splash) ----
@@ -298,12 +295,22 @@
       p.y += p.vy;
       // a volte un salto di colpo, tipico del glitch
       if (Math.random() < 0.003) p.x += intero(-5, 5);
-      if (p.y < -2) {
-        p.y = h + 2;
-        p.x = casuale(0, w);
+      if (p.anatra) {
+        // l'anatra rimbalza sui bordi, senza uscire dallo schermo; la velocità resta la stessa
+        const mezzaLarghezza = (70 * ANATRA_SCALA) / 2;
+        const mezzaAltezza = (50 * ANATRA_SCALA) / 2;
+        if (p.x < mezzaLarghezza) { p.x = mezzaLarghezza; p.vx = Math.abs(p.vx); p.bvx = Math.abs(p.bvx); }
+        if (p.x > w - mezzaLarghezza) { p.x = w - mezzaLarghezza; p.vx = -Math.abs(p.vx); p.bvx = -Math.abs(p.bvx); }
+        if (p.y < mezzaAltezza) { p.y = mezzaAltezza; p.vy = Math.abs(p.vy); p.bvy = Math.abs(p.bvy); }
+        if (p.y > h - mezzaAltezza) { p.y = h - mezzaAltezza; p.vy = -Math.abs(p.vy); p.bvy = -Math.abs(p.bvy); }
+      } else {
+        if (p.y < -2) {
+          p.y = h + 2;
+          p.x = casuale(0, w);
+        }
+        if (p.x < -2) p.x = w + 2;
+        if (p.x > w + 2) p.x = -2;
       }
-      if (p.x < -2) p.x = w + 2;
-      if (p.x > w + 2) p.x = -2;
       if (p.anatra) {
         ctx.globalAlpha = 0.95;
         disegnaAnatra(p);
@@ -361,4 +368,12 @@
 })();
 
 // Il pulsante aggiorna la pagina: lo sfondo viene ricostruito con colori e forme nuovi
-document.querySelector(".test-refresh")?.addEventListener("click", () => location.reload());
+document.querySelector(".test-refresh")?.addEventListener("click", (e) => {
+  e.stopPropagation(); // il pulsante non porta alla home
+  location.reload();
+});
+
+// Clic o tocco ovunque sullo schermo: si torna alla home
+document.addEventListener("click", () => {
+  location.href = "../index.html";
+});
