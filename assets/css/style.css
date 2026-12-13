@@ -585,6 +585,28 @@ main > section > h1 {
   animation-delay: var(--d, 0s);
 }
 
+/* Fila di anatre decorative (hero, footer, test): martellano in loop */
+.duck-strip {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: clamp(0.75rem, 4vw, 2.5rem);
+  margin: 1.5rem auto 0;
+  opacity: 0.85;
+}
+
+.duck-strip .duck {
+  width: clamp(40px, 6vw, 56px);
+}
+
+/* Con "riduci movimento" le anatre restano ferme */
+@media (prefers-reduced-motion: reduce) {
+  .duck-strip *,
+  .splash-ducks * {
+    animation: none !important;
+  }
+}
+
 /* Blocchi del sito che si costruiscono con il caricamento */
 .splash-build {
   display: flex;
