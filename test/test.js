@@ -277,16 +277,20 @@
         const dx = puntatore.x - p.x;
         const dy = puntatore.y - p.y;
         const d = Math.sqrt(dx * dx + dy * dy);
-        if (d < RAGGIO_CAMPO && d > 0.5) {
-          const forza = (1 - d / RAGGIO_CAMPO) * FORZA_CAMPO;
+        // le anatre hanno un campo più ampio e molto più forte: il cursore non le raggiunge
+        const raggio = p.anatra ? RAGGIO_CAMPO * 1.8 : RAGGIO_CAMPO;
+        const intensita = p.anatra ? FORZA_CAMPO * 5 : FORZA_CAMPO * 2;
+        if (d < raggio && d > 0.5) {
+          const forza = (1 - d / raggio) * intensita;
           // segno negativo: le particelle vicine al puntatore vengono respinte
-          p.vx += -(dx / d) * forza + puntatore.vx * 0.04 * (1 - d / RAGGIO_CAMPO);
-          p.vy += -(dy / d) * forza + puntatore.vy * 0.04 * (1 - d / RAGGIO_CAMPO);
+          p.vx += -(dx / d) * forza + puntatore.vx * 0.05 * (1 - d / raggio);
+          p.vy += -(dy / d) * forza + puntatore.vy * 0.05 * (1 - d / raggio);
         }
       }
-      // velocità limitata, poi ritorno lento alla deriva di base
-      p.vx = Math.max(-2.5, Math.min(2.5, p.vx));
-      p.vy = Math.max(-2.5, Math.min(2.5, p.vy));
+      // velocità limitata (più alta per le anatre), poi ritorno lento alla deriva di base
+      const velocitaMax = p.anatra ? 5 : 3;
+      p.vx = Math.max(-velocitaMax, Math.min(velocitaMax, p.vx));
+      p.vy = Math.max(-velocitaMax, Math.min(velocitaMax, p.vy));
       p.vx += (p.bvx - p.vx) * 0.015;
       p.vy += (p.bvy - p.vy) * 0.015;
 
