@@ -276,8 +276,9 @@
         const d = Math.sqrt(dx * dx + dy * dy);
         if (d < RAGGIO_CAMPO && d > 0.5) {
           const forza = (1 - d / RAGGIO_CAMPO) * FORZA_CAMPO;
-          p.vx += (dx / d) * forza + puntatore.vx * 0.04 * (1 - d / RAGGIO_CAMPO);
-          p.vy += (dy / d) * forza + puntatore.vy * 0.04 * (1 - d / RAGGIO_CAMPO);
+          // segno negativo: le particelle vicine al puntatore vengono respinte
+          p.vx += -(dx / d) * forza + puntatore.vx * 0.04 * (1 - d / RAGGIO_CAMPO);
+          p.vy += -(dy / d) * forza + puntatore.vy * 0.04 * (1 - d / RAGGIO_CAMPO);
         }
       }
       // velocità limitata, poi ritorno lento alla deriva di base
