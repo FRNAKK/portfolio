@@ -332,9 +332,9 @@
       fotogrammiStrappo--;
     }
 
-    // scanline leggere sopra a tutto
-    ctx.globalAlpha = 0.07;
-    ctx.fillStyle = "#ffffff";
+    // scanline leggere sopra a tutto: scure, non bianche, così non abbagliano su mobile
+    ctx.globalAlpha = 0.12;
+    ctx.fillStyle = `rgb(${tavolozza.fondo})`;
     for (let y = 0; y < h; y += 2) ctx.fillRect(0, y, w, 1);
     ctx.globalAlpha = 1;
   }
