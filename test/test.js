@@ -34,6 +34,9 @@
   let particelle = [];
   let aloni = [];
   let tempo = 0;
+  // dopo 5 secondi, se nessuno ha toccato l'anatra, compare un suggerimento che la segue
+  const inizioPagina = performance.now();
+  let suggerimento = false;
 
   // ---- Puntatore: cursore o dito che trascina. Le particelle vicine ne sono attratte ----
   const puntatore = { x: 0, y: 0, vx: 0, vy: 0, attivo: false, premuto: false, tocco: false };
@@ -182,6 +185,19 @@
     ctx.restore();
   }
 
+  // Testo "FRNAKK HEHERE!" sopra l'anatra: segue la sua posizione, come le particelle
+  function disegnaSuggerimento(p) {
+    ctx.save();
+    ctx.globalAlpha = 0.95;
+    ctx.translate(Math.round(p.x), Math.round(p.y));
+    ctx.font = "600 7px 'JetBrains Mono', monospace";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "bottom";
+    ctx.fillStyle = p.colore;
+    ctx.fillText("FRNAKK HEHERE!", 0, -7);
+    ctx.restore();
+  }
+
   function creaAloni() {
     aloni = [0, 1, 2].map(() => ({
       x: casuale(0.2, 0.8) * w,
@@ -279,7 +295,8 @@
         const d = Math.sqrt(dx * dx + dy * dy);
         // le anatre hanno un campo più ampio e molto più forte: il cursore non le raggiunge
         const raggio = p.anatra ? RAGGIO_CAMPO * 2.2 : RAGGIO_CAMPO;
-        const intensita = p.anatra ? FORZA_CAMPO * 10 : FORZA_CAMPO * 2;
+        // con mouse o trackpad l'anatra si allontana meno: il respingimento è dimezzato
+        const intensita = p.anatra ? FORZA_CAMPO * 10 * (puntatore.tocco ? 1 : 0.5) : FORZA_CAMPO * 2;
         if (d < raggio && d > 0.5) {
           const forza = (1 - d / raggio) * intensita;
           // segno negativo: le particelle vicine al puntatore vengono respinte
@@ -319,6 +336,7 @@
       if (p.anatra) {
         ctx.globalAlpha = 0.95;
         disegnaAnatra(p);
+        if (suggerimento) disegnaSuggerimento(p);
         continue;
       }
       ctx.globalAlpha = p.alfa;
@@ -361,6 +379,7 @@
     if (document.hidden || t - ultimo < 1000 / FPS) return;
     ultimo = t;
     tempo += 0.02;
+    suggerimento = performance.now() - inizioPagina > 5000;
 
     if (fotogrammiStrappo === 0 && t >= prossimoStrappo) {
       tipoStrappo = intero(0, 2);
