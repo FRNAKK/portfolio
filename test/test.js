@@ -35,8 +35,17 @@
   let aloni = [];
   let tempo = 0;
   // dopo 5 secondi, se nessuno ha toccato l'anatra, compare un suggerimento che la segue
+  // il suggerimento compare dopo 55 secondi sulla stessa pagina, oppure dopo 5 pressioni del pulsante
+  const SUGGERIMENTO_DOPO_MS = 55000;
+  const PRESSIONI_PER_SUGGERIMENTO = 5;
   const inizioPagina = performance.now();
-  let suggerimento = false;
+  let pressioniRefresh = 0;
+  try {
+    pressioniRefresh = Number(sessionStorage.getItem("testRefresh") || 0);
+  } catch (err) {
+    pressioniRefresh = 0; // archiviazione non disponibile: le pressioni non si ricordano
+  }
+  let suggerimento = pressioniRefresh >= PRESSIONI_PER_SUGGERIMENTO;
 
   // ---- Puntatore: cursore o dito che trascina. Le particelle vicine ne sono attratte ----
   const puntatore = { x: 0, y: 0, vx: 0, vy: 0, attivo: false, premuto: false, tocco: false };
@@ -379,7 +388,7 @@
     if (document.hidden || t - ultimo < 1000 / FPS) return;
     ultimo = t;
     tempo += 0.02;
-    suggerimento = performance.now() - inizioPagina > 5000;
+    if (!suggerimento && performance.now() - inizioPagina > SUGGERIMENTO_DOPO_MS) suggerimento = true;
 
     if (fotogrammiStrappo === 0 && t >= prossimoStrappo) {
       tipoStrappo = intero(0, 2);
@@ -439,6 +448,13 @@ if (window.PointerEvent) {
 // Il pulsante aggiorna la pagina: lo sfondo viene ricostruito con colori e forme nuovi
 document.querySelector(".test-refresh")?.addEventListener("click", (e) => {
   e.stopPropagation(); // il pulsante non porta alla home
+  // ogni pressione si ricorda nella sessione: dopo 5 il suggerimento compare subito
+  try {
+    const n = Number(sessionStorage.getItem("testRefresh") || 0) + 1;
+    sessionStorage.setItem("testRefresh", String(n));
+  } catch (err) {
+    // senza archiviazione il conteggio non regge: si ricarica lo stesso
+  }
   location.reload();
 });
 
