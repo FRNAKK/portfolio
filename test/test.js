@@ -194,7 +194,7 @@
     ctx.textAlign = "center";
     ctx.textBaseline = "bottom";
     ctx.fillStyle = p.colore;
-    ctx.fillText("FRNAKK HERE!", 0, -7);
+    ctx.fillText("FRNAKK HEHERE!", 0, -7);
     ctx.restore();
   }
 
