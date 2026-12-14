@@ -295,13 +295,13 @@
         const d = Math.sqrt(dx * dx + dy * dy);
         // le anatre hanno un campo più ampio e molto più forte: il cursore non le raggiunge
         const raggio = p.anatra ? RAGGIO_CAMPO * 2.2 : RAGGIO_CAMPO;
-        // con mouse o trackpad l'anatra si allontana meno: il respingimento è dimezzato
-        const intensita = p.anatra ? FORZA_CAMPO * 10 * (puntatore.tocco ? 1 : 0.5) : FORZA_CAMPO * 2;
+        // con mouse o trackpad l'anatra si allontana poco: il respingimento è ridotto a un quinto
+        const intensita = p.anatra ? FORZA_CAMPO * 10 * (puntatore.tocco ? 1 : 0.2) : FORZA_CAMPO * 2;
         if (d < raggio && d > 0.5) {
           const forza = (1 - d / raggio) * intensita;
           // segno negativo: le particelle vicine al puntatore vengono respinte
           // sul tocco l'anatra segue la direzione dello strisciare del dito, non solo il singolo punto
-          const trascina = p.anatra && puntatore.tocco ? 0.3 : 0.05;
+          const trascina = p.anatra ? (puntatore.tocco ? 0.3 : 0.01) : 0.05;
           p.vx += -(dx / d) * forza + puntatore.vx * trascina * (1 - d / raggio);
           p.vy += -(dy / d) * forza + puntatore.vy * trascina * (1 - d / raggio);
         }
