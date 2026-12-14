@@ -423,7 +423,15 @@ function termina(clientX, clientY, target) {
   inizioTocco = null;
   if (Math.hypot(clientX - x, clientY - y) > 12) return; // è uno strisciare, non un tocco
   if (target && target.closest && target.closest(".test-refresh")) return;
-  if (colpita) location.href = "../index.html";
+  if (colpita) {
+    // segna l'ingresso: la home non rimanda più qui nella stessa sessione
+    try {
+      sessionStorage.setItem("ingresso", "1");
+    } catch (err) {
+      // senza archiviazione la home potrebbe rimandare qui: si accetta
+    }
+    location.href = "../index.html";
+  }
 }
 
 if (window.PointerEvent) {

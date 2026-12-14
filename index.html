@@ -5,6 +5,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="description" content="Portfolio di Gabriele Franchino: lavori e pubblicazioni.">
   <title>Gabriele Franchino — Portfolio</title>
+  <script>
+    // Dalla home si passa prima dalla pagina dell'anatra, una volta per sessione
+    try {
+      if (!sessionStorage.getItem("ingresso")) location.replace("test/");
+    } catch (err) {
+      // senza archiviazione non si rimanda: la home si apre direttamente
+    }
+  </script>
   <link rel="stylesheet" href="assets/css/style.css?v=17">
 </head>
 <body>
