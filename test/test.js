@@ -35,8 +35,8 @@
   let aloni = [];
   let tempo = 0;
   // dopo 5 secondi, se nessuno ha toccato l'anatra, compare un suggerimento che la segue
-  // il suggerimento compare dopo 55 secondi sulla stessa pagina, oppure dopo 5 pressioni del pulsante
-  const SUGGERIMENTO_DOPO_MS = 55000;
+  // il suggerimento compare dopo 5 secondi sulla stessa pagina, oppure dopo 5 pressioni del pulsante
+  const SUGGERIMENTO_DOPO_MS = 5000;
   const PRESSIONI_PER_SUGGERIMENTO = 5;
   const inizioPagina = performance.now();
   let pressioniRefresh = 0;
