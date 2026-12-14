@@ -185,7 +185,7 @@
     ctx.restore();
   }
 
-  // Testo "FRNAKK HEHERE!" sopra l'anatra: segue la sua posizione, come le particelle
+  // Testo "FRNAKK HERE!" sopra l'anatra: segue la sua posizione, come le particelle
   function disegnaSuggerimento(p) {
     ctx.save();
     ctx.globalAlpha = 0.95;
